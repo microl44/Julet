@@ -1,5 +1,6 @@
 function GetHost()
 {
+	//return `94.254.40.45`;
 	return `localhost`;
 }
 
@@ -30,15 +31,12 @@ function ExpandHeader()
 	const header = document.getElementById("navbar");
 	if(headerStatus == 'inactive')
 	{
-		for (var i = 70; i < 500; i++)
-		{
-			header.style.height = i + "px";
-		}
+		header.style.height = "50vh";
 		headerStatus = 'active';
 	}
 	else
 	{
-		header.style.height = "80px";
+		header.style.height = "10vh";
 		headerStatus = 'inactive';
 	}
 }

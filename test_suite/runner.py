@@ -5,10 +5,16 @@ import ctypes
 import glob
 import re
 import time
+import os
+
+root_dir = os.getenv('JUL_ROOT') if os.getenv('JUL_ROOT') != None else os.path.abspath(__file__)
+browser = os.getenv('JUL_BROWSER') if os.getenv('JUL_BROWSER') != None else 'Edge'
 
 cases = []
 
-test_suite = "C:/xampp/htdocs/Julet/test_suite"
+print(root_dir)
+test_suite = root_dir + "/test_suite"
+
 if not os.path.exists(test_suite):
     os.mkdir(test_suite)
 
@@ -28,7 +34,7 @@ print(*cases)
 
 yr, month, day, hr, minute = map(int, time.strftime("%Y %m %d %H %M").split())
 timestamp = "{}_{}_{}_{}_{}".format(yr, month, day, hr, minute)
-test_res = os.path.join(os.getcwd(), "test_res", timestamp)
+test_res = os.path.join(test_suite, "test_res", timestamp)
 
 if not os.path.exists(test_res):
 	os.makedirs(test_res)

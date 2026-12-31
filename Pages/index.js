@@ -73,7 +73,6 @@ class Genre
 //#################################################################
 
 
-
 //#################################################################
 //#################VARIABLE DECLARATION BEGIN######################
 //#################################################################
@@ -100,6 +99,9 @@ var section_mult = 10;
 
 //used to prevent multipe fetch requests at same time
 var isFetching = false;
+
+//keep track of sort order in tables
+var reverse_sort = true;
 
 //#################################################################
 //#################VARIABLE DECLARATION END########################
@@ -258,6 +260,7 @@ function ChangePage(direction)
     PopulateTable("Marvel")
     break;
   }
+    console.log(group_section_index)
 }
 
 function CleanGroupArray()
@@ -336,17 +339,15 @@ function CreateGroupTable()
   var movies = CleanGroupArray().reverse();
   const table = CleanTable(TableType.Group);
 
-  if (group_section_index < 0)
-  {
-    group_section_index = 0
-  }
-  var end_index = group_section_index * section_mult + section_mult - 1;
-  var start_index = group_section_index * section_mult;
+  var end_index = (group_section_index * section_mult) + 9;
+
   if (end_index > movies.length)
   {
-    group_section_index = group_section_index - 1;
+    group_section_index = (Math.floor(movies.length / 10) * 10) / 10;
     end_index = movies.length - 1;
   }
+  var start_index = group_section_index * section_mult;
+
   if (start_index < 0)
   {
     start_index = 0;
@@ -528,239 +529,48 @@ function CreateSoloTable()
   }
 }
 
-function SortTable(n, tableID)
+function sortingFunction(a, b, property, reverse)
 {
+  console.log(reverse ? 1 : -1)
+  if(a[property] > b[property])
+  {
+    return reverse ? 1 : -1;
+  }
+  else
+  {
+    if(b[property] > a[property])
+    {
+      return reverse ? -1 : 1
+    }
+    else
+    {
+      return 0;
+    }
+  }
+};
 
-
-
-  var table;
-  var rows;
-  var switching;
-  var i;
-  var x;
-  var y;
-  var shouldSwitch;
-  var dir;
-  var switchCount = 0;
-  var table;
-
+function SortTable(property, tableID)
+{
   switch(tableID)
   {
     case 'group':
-      table = document.getElementById("groupMovie");
-    break;
+      groupMovies.sort((a,b) => sortingFunction(a,b,property, reverse_sort));
+      CreateGroupTable();
+      reverse_sort = !reverse_sort
+      return;
     case 'marvel':
-      table = document.getElementById("marvelMovie");
-    break;
+      marvelMovies.sort((a,b) => sortingFunction(a,b,property, reverse_sort));
+      CreateMarvelTable();
+      reverse_sort = !reverse_sort
+      return;
     case 'solo':
-      table = document.getElementById("soloMovie");
-    break;
-    default: console.log("Error occurred.");
-  }
-
-  switching = true;
-  dir = "asc";
-
-  /* Make a loop that will continue until
-  no switching has been done: */
-  while (switching) 
-  {
-    // Start by saying: no switching is done:
-    switching = false;
-    rows = table.rows;
-    /* Loop through all table rows (except the
-    first, which contains table headers): */
-    for (i = 1; i < (rows.length - 1); i++) 
-    {
-      // Start by saying there should be no switching:
-      shouldSwitch = false;
-      /* Get the two elements you want to compare,
-      one from current row and one from the next: */
-      x = rows[i].getElementsByTagName("TD")[n];
-      y = rows[i + 1].getElementsByTagName("TD")[n];
-      /* Check if the two rows should switch place,
-      based on the direction, asc or desc: */
-      if (dir == "asc") 
-      {
-        if(tableID == 'marvel')
-        {
-          if (n === 1 || n === 2)
-          {
-            if (Number(x.innerHTML) > Number(y.innerHTML)) 
-            {
-              // If so, mark as a switch and break the loop:
-              shouldSwitch = true;
-              break;
-            }
-          } 
-          else if (n === 3)
-          {
-            if(x.innerHTML.toLowerCase().match(/,/g).length > y.innerHTML.toLowerCase().match(/,/g).length)
-            {
-              shouldSwitch = true;
-              break;
-            }
-          }
-          else 
-          {
-            if (x.innerHTML.toLowerCase() > y.innerHTML.toLowerCase()) 
-            {
-              // If so, mark as a switch and break the loop:
-              shouldSwitch = true;
-              break;
-            }
-          }
-        }
-        else if (tableID == 'group')
-        {
-          if (n === 0 || n === 3)
-          {
-            if (Number(x.innerHTML) > Number(y.innerHTML)) 
-            {
-              // If so, mark as a switch and break the loop:
-              shouldSwitch = true;
-              break;
-            }
-          } 
-          else if (n === 6)
-          {
-            if(x.innerHTML.toLowerCase().match(/,/g).length > y.innerHTML.toLowerCase().match(/,/g).length)
-            {
-              shouldSwitch = true;
-              break;
-            }
-          }
-          else 
-          {
-            if (x.innerHTML.toLowerCase() > y.innerHTML.toLowerCase()) 
-            {
-              // If so, mark as a switch and break the loop:
-              shouldSwitch = true;
-              break;
-            }
-          }
-        }
-        else if (tableID == 'solo')
-        {
-          if (n === 1 || n === 2)
-          {
-            if (Number(x.innerHTML) > Number(y.innerHTML)) 
-            {
-              // If so, mark as a switch and break the loop:
-              shouldSwitch = true;
-              break;
-            }
-          } 
-          else 
-          {
-            if (x.innerHTML.toLowerCase() > y.innerHTML.toLowerCase()) 
-            {
-              // If so, mark as a switch and break the loop:
-              shouldSwitch = true;
-              break;
-            }
-          }
-        }
-      } 
-      else if (dir == "desc") 
-      {
-        if(tableID == 'marvel')
-        {
-          if (n === 1 || n === 2) 
-          {
-            if (Number(x.innerHTML) < Number(y.innerHTML)) 
-            {
-              // If so, mark as a switch and break the loop:
-              shouldSwitch = true;
-              break;
-            }
-          } 
-          else if (n === 6)
-          {
-            if(x.innerHTML.toLowerCase().match(/,/g).length < y.innerHTML.toLowerCase().match(/,/g).length)
-            {
-              shouldSwitch = true;
-              break;
-            }
-          }
-          else 
-          {
-            if (x.innerHTML.toLowerCase() < y.innerHTML.toLowerCase()) 
-            {
-              // If so, mark as a switch and break the loop:
-              shouldSwitch = true;
-              break;
-            }
-          }
-        }
-        else if (tableID == 'group')
-        {
-          if (n === 0 || n === 3) 
-          {
-            if (Number(x.innerHTML) < Number(y.innerHTML)) 
-            {
-              // If so, mark as a switch and break the loop:
-              shouldSwitch = true;
-              break;
-            }
-          } 
-          else if (n === 6)
-          {
-            if(x.innerHTML.toLowerCase().match(/,/g).length < y.innerHTML.toLowerCase().match(/,/g).length)
-            {
-              shouldSwitch = true;
-              break;
-            }
-          }
-          else 
-          {
-            if (x.innerHTML.toLowerCase() < y.innerHTML.toLowerCase()) 
-            {
-              // If so, mark as a switch and break the loop:
-              shouldSwitch = true;
-              break;
-            }
-          }
-        }
-        else if (tableID == 'solo')
-        {
-          if (n === 1 || n === 2) 
-          {
-            if (Number(x.innerHTML) < Number(y.innerHTML)) 
-            {
-              // If so, mark as a switch and break the loop:
-              shouldSwitch = true;
-              break;
-            }
-          } 
-          else 
-          {
-            if (x.innerHTML.toLowerCase() < y.innerHTML.toLowerCase()) 
-            {
-              // If so, mark as a switch and break the loop:
-              shouldSwitch = true;
-              break;
-            }
-          }
-        }
-      }
-    }
-    if (shouldSwitch) 
-    {
-      /* If a switch has been marked, make the switch
-      and mark that a switch has been done: */
-      rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
-      switching = true;
-      switchCount ++;
-    } 
-    else
-    {
-      if(switchCount == 0 && dir == "asc")
-      {
-        dir = "desc";
-        switching = true;
-      }
-    }
+      soloMovies.sort((a,b) => sortingFunction(a,b,property, reverse_sort));
+      CreateSoloTable();
+      reverse_sort = !reverse_sort
+      return;
+    
+    default: 
+      console.log("Table specified is not supported");
   }
 }
 
@@ -798,7 +608,7 @@ function PopulateAddNewMovieGenre()
 
 function PopulateGenreFilter()
 {
-  //console.log("PopulateGenreFilter() Called."); 
+  console.log("PopulateGenreFilter() Called."); 
   const filterGenre = document.getElementById('filterGenre');
   const SELECT = document.createElement("option");
   SELECT.text = "SELECT";
@@ -814,7 +624,7 @@ function PopulateGenreFilter()
 
 function PopulateParticipantFilter()
 {
-  //console.log("PopulateParticipantFilter() Called."); 
+  console.log("PopulateParticipantFilter() Called."); 
   const participantsDropdown = document.getElementById('filterParticipant');
   const winnerDropdown = document.getElementById('filterPicker');
   const SELECT = document.createElement("option");
@@ -837,8 +647,7 @@ function PopulateParticipantFilter()
 
 function CreateSortPanel()
 {   
-
-  //console.log("CreateSortPanel() Called.");
+  console.log("CreateSortPanel() Called.");
  
   const filterName = document.getElementById('filterName');
 
@@ -891,7 +700,7 @@ function CreateSortPanel()
 
 function ApplyEvent()
 {
-  //console.log("button clicked");
+  console.log("button clicked");
   var name;
   var genre;
   var rating;
@@ -899,6 +708,8 @@ function ApplyEvent()
   var picker;
   var participant;
   var type;
+
+
 
   //if X field doesn't contain the default value (empty), send it as an argument to the fetch api.
   if(filterName.value != "")
@@ -911,6 +722,8 @@ function ApplyEvent()
     {genre = filterGenre.options[filterGenre.selectedIndex].value;}
   if(filterRating.options[filterRating.selectedIndex].value !== "SELECT")
     {rating = filterRating.options[filterRating.selectedIndex].value;}
+
+  console.log([name, picker, participant, genre, rating]);
 
   GetMovies(name, genre, rating, jayornay, picker, participant, type);
 }
@@ -1018,13 +831,15 @@ function CreateLoadingRow()
   //table.append(loadingDiv);
 }
 
-
 //depricated function.
 async function GetMovies(name = null,  genre = null, rating = null, jayornay = null, picker = null, participant = null, type = null)
 {
-
+  const params = new URLSearchParams();
   isFetching = true;
 
+  console.log([name, genre, rating, jayornay, picker, participant, type]);
+
+  //console.log(`http://${host}/api/movies.php?${params}`)
   fetch(`http://${host}/api/movies.php?${params}`)
   .then(response => response.json())
   .then(data => 
@@ -1049,14 +864,6 @@ function InsertMovie()
     var results;
     var movies = new Array();
     const params = new URLSearchParams();
-
-    console.log("sending movie:");
-    console.log(linkInput);
-    console.log(participantsInput);
-    console.log(jayornayInput);
-    console.log(pickerInput);
-    console.log(genreInput);
-    console.log(typeInput);
 
     params.append('link', linkInput);
     params.append('jayornay', jayornayInput);
@@ -1103,10 +910,9 @@ async function FetchParticipants(name = null)
     participants.push(new Participant(tempObject.id, tempObject.name));
   }
   participants.sort((a, b) => a.id - b.id)
+  PopulateParticipantFilter();
+  PopulateAddNewMovieWinner();
   return participants
-
-    //PopulateParticipantFilter();
-    //PopulateAddNewMovieWinner();
   //})
 }
 
@@ -1124,6 +930,7 @@ async function FetchGroup()
       groupMovies.push(new Group_movie(temp.id, temp.participant_id, temp.participant, temp.genre, temp.picked_by, temp.movie, temp.imdb_rating, temp.description, temp.jayornay , temp.is_mayor, temp.cover_path));
   }
   //await PopulateTable('Group');
+  console.log(groupMovies);
   return groupMovies
 }
 
@@ -1169,13 +976,14 @@ async function FetchSolo()
     soloMovies.push(new Solo_movie(temp.id, temp.participant_id, temp.participant, temp.user_rating, temp.imdb_rating, temp.movie, temp.description, temp.cover_path));
   }
   //await PopulateTable('Solo');
+  console.log(soloMovies);
   return soloMovies
 }
 
 async function stuff()
 {
   const why_does_this_fucking_fuck_shit_fuck_fuck_fuck_work = FetchParticipants();
-  const jesus_fucking_kill_me = Promise.all([FetchGroup(), FetchMarvel(), FetchSolo()]);
+  const jesus_fucking_kill_me = Promise.all([FetchGroup(), FetchMarvel(), FetchSolo(), GetGenres()]);
   
   await why_does_this_fucking_fuck_shit_fuck_fuck_fuck_work
   const [data2, data3, data4] = await jesus_fucking_kill_me;
