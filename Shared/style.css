@@ -441,7 +441,7 @@ footer{
 }
 
 .tableTab:first-child{
-	border-right: 2px solid;
+	border-right: 1px solid;
 	border-top-left-radius: 5px;
 	margin-left: 1px;
 }
